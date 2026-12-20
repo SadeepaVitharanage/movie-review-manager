@@ -1,50 +1,21 @@
 const express = require("express");
 const router = express.Router();
+const movieController = require("../controllers/movieController");
 
-const fs = require("fs");
-const path = require("path");
+// Collection routes
+router.get("/", movieController.getAllMovies);
+router.post("/", movieController.createMovie);
 
-const filePath = path.join(__dirname, "../data/movies.json");
+// Specific named routes must come before /:id
+router.get("/search", movieController.searchMovies);
+router.get("/stats", movieController.getMovieStats);
 
-// GET - Get all movies
-router.get("/", (req, res) => {
-	const movies = JSON.parse(fs.readFileSync(filePath, "utf8"));
-	res.json(movies);
-});
-
-// POST - Add a new movie
-router.post("/", (req, res) => {
-	const movies = JSON.parse(fs.readFileSync(filePath, "utf8"));
-
-	const { title, releaseYear, genre } = req.body;
-
-	if (!title) {
-		return res.status(400).json({
-			message: "Movie title is required"
-		});
-	}
-
-	const newMovie = {
-		id: Date.now().toString(),
-		title,
-		releaseYear,
-		genre,
-		status: "PLANNED",
-		rating: null,
-		review: "",
-		isFavorite: false,
-		addedDate: new Date().toISOString(),
-		watchedDate: null
-	};
-
-	movies.push(newMovie);
-
-	fs.writeFileSync(filePath, JSON.stringify(movies, null, 2));
-
-	res.status(201).json({
-		message: "Movie added successfully!",
-		movie: newMovie
-	});
-});
+// Single-movie routes
+router.get("/:id", movieController.getMovieById);
+router.put("/:id", movieController.updateMovie);
+router.delete("/:id", movieController.deleteMovie);
+router.patch("/:id/status", movieController.updateMovieStatus);
+router.patch("/:id/review", movieController.updateMovieReview);
+router.patch("/:id/favorite", movieController.toggleFavorite);
 
 module.exports = router;
